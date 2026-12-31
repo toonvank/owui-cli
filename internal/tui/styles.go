@@ -9,7 +9,6 @@ var (
 	colorMuted   = lipgloss.Color("245")
 	colorDim     = lipgloss.Color("238")
 	colorText    = lipgloss.Color("252")
-	colorUser    = lipgloss.Color("117")
 	colorAssist  = lipgloss.Color("114")
 	colorDone    = lipgloss.Color("42")
 	colorError   = lipgloss.Color("203")
@@ -70,8 +69,6 @@ var (
 				Padding(0, 1)
 
 	suggestDescStyle = lipgloss.NewStyle().Foreground(colorMuted)
-
-	helpTitleStyle = lipgloss.NewStyle().Bold(true).Foreground(colorBrand)
 
 	spinnerStyle = lipgloss.NewStyle().Foreground(colorSpinner)
 	cursorStyle  = lipgloss.NewStyle().Foreground(colorBrand)

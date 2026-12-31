@@ -123,12 +123,7 @@ func (r *REPL) handleLine(line string) {
 		} else if result.Output != "" {
 			fmt.Println(result.Output)
 		}
-		if result.Cleared {
-			// already cleared in RunSlashCommand
-		}
-		if result.ReloadMessages {
-			// basic mode has no message buffer to reload
-		}
+		// Cleared and ReloadMessages need no handling: basic mode has no message buffer.
 		if result.ResendPrompt != "" {
 			if err := r.send(result.ResendPrompt); err != nil {
 				output.Error(err.Error())

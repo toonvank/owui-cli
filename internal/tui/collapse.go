@@ -28,15 +28,6 @@ func (c *collapseState) isCollapsed(msgIdx int, block Block) bool {
 	return block.Collapsed
 }
 
-func (c *collapseState) toggle(msgIdx int, blockID string, defaultCollapsed bool) {
-	key := collapseKey(msgIdx, blockID)
-	cur, ok := c.collapsed[key]
-	if !ok {
-		cur = defaultCollapsed
-	}
-	c.collapsed[key] = !cur
-}
-
 func (c *collapseState) toggleByKey(key string) {
 	cur := c.collapsed[key]
 	c.collapsed[key] = !cur

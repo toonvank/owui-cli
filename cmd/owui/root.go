@@ -14,7 +14,7 @@ import (
 )
 
 var (
-	version      = "0.6.0"
+	version      = "0.6.1"
 	cfg          config.Config
 	jsonOut      bool
 	quietMode    bool

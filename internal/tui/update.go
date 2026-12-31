@@ -32,11 +32,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, m.listenStream()
 
 	case streamEventMsg:
-		cmd := m.handleStreamEvent(streamEvent(msg))
-		if m.chatActive {
-			cmds = append(cmds, m.thinkingTick())
-		}
-		return m, tea.Batch(cmd)
+		return m, m.handleStreamEvent(streamEvent(msg))
 
 	case thinkingTickMsg:
 		if m.chatActive {
@@ -183,12 +179,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 		case "j":
 			if m.repl.VimKeysEnabled() && m.metaOverlay == metaNone && !m.chatActive && m.textinput.Value() == "" {
-				m.viewport.LineDown(1)
+				m.viewport.ScrollDown(1)
 				return m, nil
 			}
 		case "k":
 			if m.repl.VimKeysEnabled() && m.metaOverlay == metaNone && !m.chatActive && m.textinput.Value() == "" {
-				m.viewport.LineUp(1)
+				m.viewport.ScrollUp(1)
 				return m, nil
 			}
 		case "tab":

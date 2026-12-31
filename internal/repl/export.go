@@ -97,10 +97,6 @@ func (r *REPL) copyLastAssistant() (string, error) {
 	if err := writeClipboard(content); err != nil {
 		return "", err
 	}
-	n := len(content)
-	if n > 80 {
-		n = 80
-	}
 	return fmt.Sprintf("copied %d chars to clipboard", len(content)), nil
 }
 

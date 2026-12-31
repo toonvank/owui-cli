@@ -22,7 +22,7 @@ One static binary — full-screen chat in your shell with streaming, markdown, R
 
 ## Requirements
 
-- Go 1.22+ (to build from source)
+- Go 1.26+ (to build from source)
 - A running Open WebUI server you can reach over HTTPS/HTTP
 - An API key from **Settings → Account** in Open WebUI (or email/password for `owui auth login`)
 
@@ -31,8 +31,8 @@ One static binary — full-screen chat in your shell with streaming, markdown, R
 **Pre-built binaries** (recommended) — [GitHub Releases](https://github.com/toonvank/owui/releases/latest):
 
 ```bash
-# Linux amd64 example (v0.6.0)
-curl -fsSL https://github.com/toonvank/owui/releases/download/v0.6.0/owui-v0.6.0-linux-amd64 -o owui
+# Linux amd64 example (v0.6.1)
+curl -fsSL https://github.com/toonvank/owui/releases/download/v0.6.1/owui-v0.6.1-linux-amd64 -o owui
 chmod +x owui
 sudo mv owui /usr/local/bin/
 ```

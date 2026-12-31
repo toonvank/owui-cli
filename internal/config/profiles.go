@@ -177,7 +177,7 @@ func (f *File) Resolve(name string) (Config, error) {
 		return cfg, nil
 	}
 	if len(f.Profiles) == 0 {
-		cfg := f.ProfileSettings.toConfig(name)
+		cfg := f.toConfig(name)
 		cfg = applyEnv(cfg)
 		if cfg.TimeoutSec <= 0 {
 			cfg.TimeoutSec = 300

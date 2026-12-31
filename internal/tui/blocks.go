@@ -85,9 +85,7 @@ func splitTextAndFences(content string, seq *int) []Block {
 			if text == "" {
 				continue
 			}
-			for _, chunk := range splitToolSections(text, seq) {
-				blocks = append(blocks, chunk)
-			}
+			blocks = append(blocks, splitToolSections(text, seq)...)
 			continue
 		}
 

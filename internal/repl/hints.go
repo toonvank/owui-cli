@@ -8,7 +8,6 @@ import (
 )
 
 var (
-	hintStyle  = lipgloss.NewStyle().Foreground(lipgloss.Color("238"))
 	keyStyle   = lipgloss.NewStyle().Foreground(lipgloss.Color("252")).Bold(true)
 	descStyle  = lipgloss.NewStyle().Foreground(lipgloss.Color("238"))
 	titleStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("69")).Bold(true)

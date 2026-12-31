@@ -183,10 +183,8 @@ func (r *REPL) formatFileStatuses() string {
 	var b strings.Builder
 	for _, f := range r.session.AttachedFiles {
 		st, err := r.client.FileStatus(f.ID)
-		status := "unknown"
-		if err == nil {
-			status = st.Status
-		} else {
+		status := st.Status
+		if err != nil {
 			status = "error: " + err.Error()
 		}
 		fmt.Fprintf(&b, "  %s  %s  %s\n", shortID(f.ID), f.Name, status)

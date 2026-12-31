@@ -1,0 +1,7 @@
+version: "2"
+
+linters:
+  exclusions:
+    presets:
+      # Unchecked errors from Close, Fprintf, Setenv and similar.
+      - std-error-handling
