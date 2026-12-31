@@ -234,11 +234,12 @@ type ChatFile struct {
 	ID   string `json:"id"`
 }
 
+// ChatRequest carries the whole conversation. It has no chat_id: Open WebUI
+// rejects IDs it does not know, and known ones without its web UI message IDs.
 type ChatRequest struct {
 	Model     string         `json:"model"`
 	Messages  []Message      `json:"messages"`
 	Stream    bool           `json:"stream"`
-	ChatID    string         `json:"chat_id,omitempty"`
 	ToolIDs   []string       `json:"tool_ids,omitempty"`
 	FilterIDs []string       `json:"filter_ids,omitempty"`
 	Features  map[string]any `json:"features,omitempty"`
@@ -250,7 +251,6 @@ type ChatOptions struct {
 	FilterIDs         []string
 	FileIDs           []string
 	Collection        string
-	ChatID            string
 	Features          map[string]any
 	SkipModelFeatures bool
 	ExplicitFilters   bool
@@ -281,7 +281,6 @@ func (c *Client) ChatWithOptions(messages []Message, model string, streamEnabled
 		reqBody.ToolIDs = opts.ToolIDs
 		reqBody.FilterIDs = opts.FilterIDs
 		reqBody.Features = opts.Features
-		reqBody.ChatID = opts.ChatID
 		for _, id := range opts.FileIDs {
 			reqBody.Files = append(reqBody.Files, ChatFile{Type: "file", ID: id})
 		}
@@ -421,7 +420,8 @@ type ChatSummary struct {
 
 func (c *Client) ListChats(page int) ([]ChatSummary, error) {
 	var chats []ChatSummary
-	path := fmt.Sprintf("/api/v1/chats/?page=%d", page)
+	// The server leaves out pinned chats and chats in folders unless asked.
+	path := fmt.Sprintf("/api/v1/chats/?page=%d&include_pinned=true&include_folders=true", page)
 	err := c.request(http.MethodGet, path, nil, &chats)
 	return chats, err
 }
@@ -475,9 +475,8 @@ func (c *Client) AddFileToKnowledge(knowledgeID, fileID string) error {
 }
 
 type FileUploadResponse struct {
-	ID     string `json:"id"`
-	Name   string `json:"name"`
-	Status string `json:"status"`
+	ID   string `json:"id"`
+	Name string `json:"filename"`
 }
 
 func (c *Client) UploadFile(path string) (FileUploadResponse, error) {

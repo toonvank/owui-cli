@@ -33,7 +33,6 @@ func (r *REPL) GetSuggestions(line string) []Suggestion {
 
 // ChatUserMessage sends a user message and returns the assistant reply.
 func (r *REPL) ChatUserMessage(prompt string, onDelta func(string)) (string, error) {
-	r.ensureServerChatID()
 	r.session.Messages = append(r.session.Messages, api.Message{Role: "user", Content: prompt})
 
 	opts := r.chatOptions()
@@ -53,7 +52,7 @@ func (r *REPL) ChatUserMessage(prompt string, onDelta func(string)) (string, err
 	}
 	r.session.Messages = append(r.session.Messages, api.Message{Role: "assistant", Content: reply})
 	r.persistSession()
-	r.maybeAutoTitleServerChat()
+	r.maybeAutoTitle()
 	return reply, nil
 }
 

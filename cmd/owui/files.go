@@ -35,7 +35,9 @@ func filesCmd() *cobra.Command {
 				if err := files.WaitForProcessing(client, resp.ID, files.DefaultWaitTimeout); err != nil {
 					return err
 				}
-				output.Success("file processing completed")
+				if !jsonOut {
+					output.Success("file processing completed")
+				}
 			}
 
 			if jsonOut {

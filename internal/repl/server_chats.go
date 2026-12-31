@@ -1,7 +1,6 @@
 package repl
 
 import (
-	"crypto/rand"
 	"fmt"
 	"strings"
 
@@ -31,25 +30,9 @@ func countUserMessages(messages []api.Message) int {
 	return n
 }
 
-func newServerChatID() string {
-	b := make([]byte, 16)
-	_, _ = rand.Read(b)
-	b[6] = (b[6] & 0x0f) | 0x40
-	b[8] = (b[8] & 0x3f) | 0x80
-	return fmt.Sprintf("%x-%x-%x-%x-%x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:])
-}
-
-func (r *REPL) ensureServerChatID() {
-	if r.session.ChatID == "" {
-		r.session.ChatID = newServerChatID()
-	}
-}
-
-func (r *REPL) maybeAutoTitleServerChat() {
-	id := r.session.ChatID
-	if id == "" {
-		return
-	}
+// maybeAutoTitle names the session after its first exchange, along with the
+// server chat when one was resumed.
+func (r *REPL) maybeAutoTitle() {
 	if !needsAutoTitle(r.session.Title) {
 		return
 	}
@@ -66,6 +49,10 @@ func (r *REPL) maybeAutoTitleServerChat() {
 	r.session.LocalTitle = title
 	r.persistSession()
 
+	id := r.session.ChatID
+	if id == "" {
+		return
+	}
 	go func() {
 		if err := r.client.UpdateChatTitle(id, title); err != nil {
 			return
@@ -85,7 +72,7 @@ func (r *REPL) ToggleServerChatPin(id string) (bool, error) {
 
 func (r *REPL) toggleCurrentChatPin() SlashResult {
 	if r.session.ChatID == "" {
-		return SlashResult{Err: fmt.Errorf("no linked server chat — resume one with /chats or start chatting")}
+		return SlashResult{Err: fmt.Errorf("no linked server chat — resume one with /chats")}
 	}
 	pinned, err := r.ToggleServerChatPin(r.session.ChatID)
 	if err != nil {

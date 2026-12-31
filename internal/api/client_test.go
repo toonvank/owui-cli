@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"reflect"
 	"testing"
 
@@ -57,6 +59,25 @@ func TestListModelsEmpty(t *testing.T) {
 	}
 	if len(models) != 0 {
 		t.Fatalf("models = %v, want none", models)
+	}
+}
+
+func TestUploadFile(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"status":true,"id":"f1","user_id":"u1","filename":"notes.txt","data":{"status":"pending"}}`))
+	}))
+	defer srv.Close()
+
+	path := filepath.Join(t.TempDir(), "notes.txt")
+	if err := os.WriteFile(path, []byte("hi"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	got, err := New(config.Config{BaseURL: srv.URL}).UploadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.ID != "f1" || got.Name != "notes.txt" {
+		t.Fatalf("upload = %+v", got)
 	}
 }
 

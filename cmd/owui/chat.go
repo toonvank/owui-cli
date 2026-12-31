@@ -83,8 +83,11 @@ func chatCmd() *cobra.Command {
 				return r.RunBasic()
 			}
 
-			messages, resolvedChatID := buildChatMessages(client, localCfg.SystemPrompt, resume, prompt)
-			opts := chatOpts(collection, fileID, resolvedChatID)
+			messages, resolvedChatID, err := buildChatMessages(client, localCfg.SystemPrompt, resume, prompt)
+			if err != nil {
+				return err
+			}
+			opts := chatOpts(collection, fileID)
 
 			if localCfg.Stream {
 				var reply string
@@ -143,32 +146,28 @@ func readChatPrompt(args []string) (string, error) {
 	return strings.TrimSpace(string(data)), nil
 }
 
-func buildChatMessages(client *api.Client, systemPrompt, resumeID, prompt string) ([]api.Message, string) {
+func buildChatMessages(client *api.Client, systemPrompt, resumeID, prompt string) ([]api.Message, string, error) {
 	messages := []api.Message{}
 	resolvedChatID := ""
 	if resumeID != "" {
 		loaded, err := client.LoadChat(resumeID)
-		if err == nil {
-			resolvedChatID = loaded.ID
-			if len(loaded.Messages) > 0 {
-				messages = append(messages, loaded.Messages...)
-			}
+		if err != nil {
+			return nil, "", fmt.Errorf("resume chat %s: %w", resumeID, err)
 		}
+		resolvedChatID = loaded.ID
+		messages = append(messages, loaded.Messages...)
 	} else if systemPrompt != "" {
 		messages = append(messages, api.Message{Role: "system", Content: systemPrompt})
 	}
 	messages = append(messages, api.Message{Role: "user", Content: prompt})
-	return messages, resolvedChatID
+	return messages, resolvedChatID, nil
 }
 
-func chatOpts(collection, fileID, chatID string) *api.ChatOptions {
-	if collection == "" && fileID == "" && chatID == "" {
+func chatOpts(collection, fileID string) *api.ChatOptions {
+	if collection == "" && fileID == "" {
 		return nil
 	}
 	opts := &api.ChatOptions{}
-	if chatID != "" {
-		opts.ChatID = chatID
-	}
 	if collection != "" {
 		opts.Collection = collection
 	}

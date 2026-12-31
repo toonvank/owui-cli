@@ -12,8 +12,8 @@ import (
 )
 
 func (r *REPL) chatOptions() *api.ChatOptions {
-	opts := &api.ChatOptions{ChatID: r.session.ChatID}
-	has := r.session.ChatID != ""
+	opts := &api.ChatOptions{}
+	has := false
 
 	if r.session.CollectionID != "" {
 		opts.Collection = r.session.CollectionID
