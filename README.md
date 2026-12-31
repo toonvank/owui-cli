@@ -31,8 +31,8 @@ One static binary — full-screen chat in your shell with streaming, markdown, R
 **Pre-built binaries** (recommended) — [GitHub Releases](https://github.com/toonvank/owui/releases/latest):
 
 ```bash
-# Linux amd64 example (v0.6.1)
-curl -fsSL https://github.com/toonvank/owui/releases/download/v0.6.1/owui-v0.6.1-linux-amd64 -o owui
+# Linux amd64 example (v0.6.2)
+curl -fsSL https://github.com/toonvank/owui/releases/download/v0.6.2/owui-v0.6.2-linux-amd64 -o owui
 chmod +x owui
 sudo mv owui /usr/local/bin/
 ```
