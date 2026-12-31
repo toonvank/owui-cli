@@ -221,6 +221,9 @@ func configCmd() *cobra.Command {
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			settings := cfg.ToProfileSettings()
+			if fromCurrent, _ := cmd.Flags().GetBool("from-current"); !fromCurrent {
+				settings = config.Default().ToProfileSettings()
+			}
 			url, _ := cmd.Flags().GetString("url")
 			if url != "" {
 				settings.BaseURL = url
@@ -232,10 +235,6 @@ func configCmd() *cobra.Command {
 			model, _ := cmd.Flags().GetString("model")
 			if model != "" {
 				settings.DefaultModel = model
-			}
-			fromCurrent, _ := cmd.Flags().GetBool("from-current")
-			if !fromCurrent && url == "" && key == "" {
-				// still copy current as base when adding
 			}
 			if err := config.AddProfile(args[0], settings); err != nil {
 				return err

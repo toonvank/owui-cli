@@ -197,12 +197,12 @@ func (c *Client) ListModels() ([]Model, error) {
 	}
 
 	var wrapped ModelsResponse
-	if err := json.Unmarshal(raw, &wrapped); err == nil && len(wrapped.Data) > 0 {
+	if err := json.Unmarshal(raw, &wrapped); err == nil && wrapped.Data != nil {
 		return normalizeModels(wrapped.Data), nil
 	}
 
 	var direct []Model
-	if err := json.Unmarshal(raw, &direct); err == nil && len(direct) > 0 {
+	if err := json.Unmarshal(raw, &direct); err == nil && direct != nil {
 		return normalizeModels(direct), nil
 	}
 
@@ -227,16 +227,22 @@ type Message struct {
 	Content string `json:"content"`
 }
 
+// ChatFile attaches context to a chat request. Open WebUI dispatches on Type
+// and silently ignores entries without one.
+type ChatFile struct {
+	Type string `json:"type"` // "file" or "collection"
+	ID   string `json:"id"`
+}
+
 type ChatRequest struct {
-	Model      string         `json:"model"`
-	Messages   []Message      `json:"messages"`
-	Stream     bool           `json:"stream"`
-	ChatID     string         `json:"chat_id,omitempty"`
-	ToolIDs    []string       `json:"tool_ids,omitempty"`
-	FilterIDs  []string       `json:"filter_ids,omitempty"`
-	Features   map[string]any `json:"features,omitempty"`
-	Files      []any          `json:"files,omitempty"`
-	Collection string         `json:"collection,omitempty"`
+	Model     string         `json:"model"`
+	Messages  []Message      `json:"messages"`
+	Stream    bool           `json:"stream"`
+	ChatID    string         `json:"chat_id,omitempty"`
+	ToolIDs   []string       `json:"tool_ids,omitempty"`
+	FilterIDs []string       `json:"filter_ids,omitempty"`
+	Features  map[string]any `json:"features,omitempty"`
+	Files     []ChatFile     `json:"files,omitempty"`
 }
 
 type ChatOptions struct {
@@ -275,14 +281,12 @@ func (c *Client) ChatWithOptions(messages []Message, model string, streamEnabled
 		reqBody.ToolIDs = opts.ToolIDs
 		reqBody.FilterIDs = opts.FilterIDs
 		reqBody.Features = opts.Features
-		reqBody.Collection = opts.Collection
 		reqBody.ChatID = opts.ChatID
-		if len(opts.FileIDs) > 0 {
-			files := make([]any, len(opts.FileIDs))
-			for i, id := range opts.FileIDs {
-				files[i] = map[string]string{"id": id}
-			}
-			reqBody.Files = files
+		for _, id := range opts.FileIDs {
+			reqBody.Files = append(reqBody.Files, ChatFile{Type: "file", ID: id})
+		}
+		if opts.Collection != "" {
+			reqBody.Files = append(reqBody.Files, ChatFile{Type: "collection", ID: opts.Collection})
 		}
 	}
 
@@ -397,8 +401,14 @@ type AuthResponse struct {
 
 func (c *Client) SignIn(email, password string) (AuthResponse, error) {
 	var resp AuthResponse
-	err := c.request(http.MethodPost, "/api/v1/auths/signin", SignInRequest{Email: email, Password: password}, &resp)
-	return resp, err
+	if err := c.request(http.MethodPost, "/api/v1/auths/signin", SignInRequest{Email: email, Password: password}, &resp); err != nil {
+		return AuthResponse{}, err
+	}
+	if resp.Token == "" {
+		// Servers with MFA answer 200 with a next step instead of a token.
+		return AuthResponse{}, fmt.Errorf("server returned no session token (it may require MFA) — create an API key in Settings → Account and run `owui auth token <key>`")
+	}
+	return resp, nil
 }
 
 type ChatSummary struct {
@@ -486,7 +496,9 @@ func (c *Client) UploadFile(path string) (FileUploadResponse, error) {
 	if _, err := io.Copy(part, f); err != nil {
 		return FileUploadResponse{}, err
 	}
-	writer.Close()
+	if err := writer.Close(); err != nil {
+		return FileUploadResponse{}, err
+	}
 
 	req, err := http.NewRequest(http.MethodPost, c.base+"/api/v1/files/", &body)
 	if err != nil {

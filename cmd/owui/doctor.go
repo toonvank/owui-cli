@@ -86,6 +86,9 @@ func doctorCmd() *cobra.Command {
 					if err != nil {
 						output.Error("models: " + err.Error())
 						issues++
+					} else if len(models) == 0 {
+						output.Error("server lists no models (check its provider connections)")
+						issues++
 					} else {
 						output.Success(fmt.Sprintf("%d models available", len(models)))
 						if cfg.DefaultModel != "" {
