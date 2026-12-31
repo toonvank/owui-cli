@@ -11,8 +11,8 @@ One static binary — full-screen chat in your shell with streaming, markdown, R
 - **Interactive TUI** — full-screen chat with in-place streaming and markdown rendering
 - **First-run setup** — `owui setup` wizard for server URL and API key
 - **Model picker** — `/model` with provider tags, capabilities, and fuzzy filter
-- **Server chats** — `/chats` to browse, resume, and pin conversations; auto-title after first exchange
-- **Local sessions** — auto-saved history in `~/.config/owui/sessions/`; `/sessions` picker
+- **Server chats** — `/chats` to browse, resume, and pin conversations (new messages stay in the local session)
+- **Local sessions** — auto-saved, auto-titled history in `~/.config/owui/sessions/`; `/sessions` picker
 - **RAG** — attach files (`/file upload`) and knowledge collections (`/knowledge`)
 - **Filters & tools** — interactive toggles via `/filters` and `/tools`
 - **Multi-profile** — named server profiles in config; `/profile` hot-switch
@@ -176,6 +176,8 @@ go test ./...
 make build
 ./bin/owui
 ```
+
+`e2e/run.sh [release-tag]` tests the CLI against a real Open WebUI in Docker (Linux, needs `gh` unless you pass a tag). CI runs it weekly against the latest release.
 
 ## Related projects
 
